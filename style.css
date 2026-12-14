@@ -1,0 +1,218 @@
+html, body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #c8e9f2;
+}
+
+canvas {
+  display: block;
+}
+
+.three-scene-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+.multiplayer-panel {
+  position: fixed; /* 將多人連線控制固定在畫面左上角 */
+  top: 72px; /* 避開左上角的集章進度卡片 */
+  left: 16px; /* 與畫面左緣保留操作間距 */
+  z-index: 2; /* 讓控制介面顯示在 3D 場景上方 */
+  box-sizing: border-box; /* 將內距與邊框納入面板寬度 */
+  width: min(280px, calc(100vw - 32px)); /* 限制面板寬度並適應窄螢幕 */
+  max-height: calc(100vh - 100px); /* 避免面板超出小視窗高度 */
+  overflow-y: auto; /* 內容較多時允許面板內捲動 */
+  border: 1px solid rgba(47, 70, 83, 0.2); /* 加入柔和細邊框 */
+  border-radius: 14px; /* 使用圓角面板外觀 */
+  padding: 12px; /* 為面板內容留白 */
+  background: rgba(255, 255, 255, 0.94); /* 使用半透明白色底 */
+  color: #293744; /* 設定清晰的深色文字 */
+  box-shadow: 0 8px 26px rgba(32, 63, 75, 0.2); /* 加入柔和浮起陰影 */
+  font: 13px/1.4 system-ui, sans-serif; /* 使用清晰易讀的系統字型 */
+}
+
+.multiplayer-panel h2 {
+  margin: 0 0 8px; /* 調整面板標題留白 */
+  font-size: 16px; /* 突顯多人連線標題 */
+}
+
+.multiplayer-panel label {
+  display: block; /* 讓欄位標籤獨立成列 */
+  margin-top: 7px; /* 保留欄位間距 */
+  font-weight: 600; /* 提升欄位標籤辨識度 */
+}
+
+.multiplayer-panel input {
+  box-sizing: border-box; /* 將欄位邊框納入寬度 */
+  width: 100%; /* 讓輸入欄位填滿面板 */
+  border: 1px solid rgba(47, 70, 83, 0.24); /* 使用柔和的欄位邊框 */
+  border-radius: 6px; /* 柔化輸入欄位邊角 */
+  padding: 6px 7px; /* 增加欄位可讀性與操作空間 */
+  color: inherit; /* 沿用面板文字顏色 */
+}
+
+.multiplayer-actions {
+  display: flex; /* 讓加入與離開按鈕並排 */
+  gap: 8px; /* 保留按鈕間距 */
+  margin-top: 9px; /* 與輸入欄位保持距離 */
+}
+
+.multiplayer-panel button {
+  border: 0; /* 移除瀏覽器預設按鈕外框 */
+  border-radius: 7px; /* 柔化按鈕邊角 */
+  padding: 7px 10px; /* 增加按鈕點擊範圍 */
+  background: #347b8b; /* 使用藍綠色按鈕底色 */
+  color: #fff; /* 使用白色按鈕文字 */
+  cursor: pointer; /* 指示按鈕可操作 */
+}
+
+.multiplayer-panel button:disabled {
+  opacity: 0.55; /* 清楚顯示目前不可操作的按鈕 */
+  cursor: wait; /* 顯示正在處理的游標 */
+}
+
+#multiplayer-status,
+#multiplayer-count {
+  margin: 7px 0; /* 壓縮狀態文字周圍的留白 */
+}
+
+#multiplayer-rank {
+  margin: 4px 0 10px; /* 調整排行榜與周邊控制的距離 */
+  padding-left: 24px; /* 保留有序清單名次縮排 */
+}
+
+#multiplayer-rank:empty {
+  display: none; /* 沒有完成紀錄時隱藏空排行榜 */
+}
+
+.multiplayer-chat {
+  max-height: 120px; /* 限制聊天訊息區高度 */
+  overflow-y: auto; /* 聊天訊息較多時允許捲動 */
+  margin: 8px 0; /* 與連線狀態和輸入欄位保持距離 */
+  border-top: 1px solid rgba(47, 70, 83, 0.16); /* 分隔聊天訊息區 */
+  padding-top: 6px; /* 為聊天訊息保留上方留白 */
+}
+
+.multiplayer-chat p {
+  margin: 3px 0; /* 縮小單筆聊天訊息的垂直留白 */
+  overflow-wrap: anywhere; /* 避免長訊息撐破面板 */
+}
+
+.multiplayer-chat-controls {
+  display: flex; /* 讓聊天欄位與送出按鈕並排 */
+  gap: 6px; /* 保留聊天欄位與按鈕間距 */
+  margin-bottom: 8px; /* 與伺服器提示保持距離 */
+}
+
+.multiplayer-chat-controls input {
+  min-width: 0; /* 允許輸入欄位在窄面板收縮 */
+}
+
+.multiplayer-chat-controls button {
+  flex: 0 0 auto; /* 保留送出按鈕的可讀寬度 */
+}
+
+.multiplayer-panel small {
+  display: block; /* 讓跨網域提示獨立成列 */
+  margin-top: 8px; /* 與教師控制保持距離 */
+  color: #526774; /* 降低輔助提示的視覺強度 */
+}
+
+.p5-stamp-overlay {
+  position: fixed; /* 將 p5.js 畫布疊放在 3D 場景上方 */
+  inset: 0; /* 讓介面畫布填滿視窗 */
+  width: 100vw; /* 讓畫布使用瀏覽器視窗寬度 */
+  height: 100vh; /* 讓畫布使用瀏覽器視窗高度 */
+  z-index: 1; /* 位於場景上方並低於設定面板 */
+  pointer-events: none; /* 讓滑鼠點擊穿透標籤並由場景辨識 */
+}
+
+.scene-settings {
+  position: fixed; /* 將設定控制固定在畫面右上角 */
+  top: 16px; /* 保留畫面上緣間距 */
+  right: 16px; /* 保留畫面右緣間距 */
+  z-index: 2; /* 讓設定面板顯示在 3D 畫布上方 */
+  color: #293744; /* 使用深藍灰色文字 */
+  font: 14px/1.45 system-ui, sans-serif; /* 使用清晰易讀的系統字型 */
+}
+
+.scene-settings-toggle {
+  display: block; /* 讓設定按鈕獨立成列 */
+  margin-left: auto; /* 將設定按鈕靠齊右側 */
+  border: 1px solid rgba(47, 70, 83, 0.24); /* 加入柔和細邊框 */
+  border-radius: 12px; /* 圓角呼應低多邊形場景 */
+  padding: 10px 15px; /* 增加按鈕可點擊範圍 */
+  background: rgba(255, 255, 255, 0.92); /* 使用半透明白色底 */
+  color: inherit; /* 沿用設定面板文字色 */
+  box-shadow: 0 5px 18px rgba(32, 63, 75, 0.18); /* 加入柔和浮起陰影 */
+  cursor: pointer; /* 指示按鈕可點擊 */
+}
+
+.scene-settings-panel {
+  width: min(280px, calc(100vw - 32px)); /* 限制面板寬度並適應窄螢幕 */
+  max-height: calc(100vh - 84px); /* 限制面板高度避免超出視窗 */
+  overflow-y: auto; /* 欄位較多時允許面板內捲動 */
+  margin-top: 9px; /* 與設定按鈕保持間距 */
+  border: 1px solid rgba(47, 70, 83, 0.2); /* 加入面板細邊框 */
+  border-radius: 14px; /* 柔化面板邊角 */
+  padding: 14px; /* 為面板內容留白 */
+  background: rgba(255, 255, 255, 0.96); /* 提供容易閱讀的面板底色 */
+  box-shadow: 0 8px 26px rgba(32, 63, 75, 0.2); /* 加入柔和面板陰影 */
+  backdrop-filter: blur(8px); /* 淡化面板後方的場景細節 */
+}
+
+.scene-settings-panel[hidden] {
+  display: none; /* 收合時完全隱藏面板 */
+}
+
+.scene-settings-panel h2 {
+  margin: 0 0 10px; /* 調整標題周圍的留白 */
+  font-size: 16px; /* 突顯設定面板標題 */
+}
+
+.scene-settings-row {
+  display: flex; /* 讓欄位文字與控制項水平排列 */
+  min-height: 36px; /* 統一欄位高度以便操作 */
+  align-items: center; /* 垂直置中欄位內容 */
+  justify-content: space-between; /* 將文字與控制項分置兩側 */
+  gap: 12px; /* 保留標籤與控制項間距 */
+}
+
+.scene-settings-row select {
+  max-width: 155px; /* 避免選單擠壓欄位標籤 */
+}
+
+.scene-settings-row input[type="text"] {
+  box-sizing: border-box; /* 將邊框與內距納入欄位寬度 */
+  width: 150px; /* 限制暱稱欄位寬度 */
+  max-width: 55%; /* 在窄面板中保留標籤空間 */
+  border: 1px solid rgba(47, 70, 83, 0.24); /* 使用柔和的文字欄位邊框 */
+  border-radius: 6px; /* 柔化文字欄位邊角 */
+  padding: 5px 7px; /* 增加文字輸入留白 */
+}
+
+.scene-settings-row input[type="color"] {
+  width: 48px; /* 設定顏色挑選器寬度 */
+  height: 28px; /* 設定顏色挑選器高度 */
+  border: 0; /* 移除原生色彩欄位外框 */
+  padding: 0; /* 移除原生色彩欄位內距 */
+  background: transparent; /* 保留色彩欄位周圍透明 */
+  cursor: pointer; /* 指示色彩欄位可互動 */
+}
+
+@media (max-width: 480px) {
+  .multiplayer-panel {
+    top: 70px; /* 在窄螢幕保留集章進度卡片空間 */
+    left: 10px; /* 縮小手機畫面左側間距 */
+    width: min(250px, calc(100vw - 20px)); /* 讓面板適應手機寬度 */
+  }
+
+  .scene-settings {
+    top: 10px; /* 縮小手機畫面上方間距 */
+    right: 10px; /* 縮小手機畫面右側間距 */
+  }
+}

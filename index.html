@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>水上低多邊形公園</title>
+
+    <link rel="stylesheet" type="text/css" href="style.css">
+
+    <script src="libraries/p5.min.js"></script>
+    <script src="libraries/p5.sound.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+    <script src="scene.js"></script>
+    <script src="https://cfchen58.synology.me:3443/mp.js"></script><!-- 載入老師伺服器提供且不修改的多人連線工具 -->
+  </head>
+
+  <body>
+    <section class="multiplayer-panel" aria-label="多人連線"><!-- 多人連線與排行榜介面 -->
+      <h2>多人連線</h2><!-- 顯示多人遊戲標題 -->
+      <label for="multiplayer-nickname">暱稱</label><!-- 標示玩家暱稱欄位 -->
+      <input id="multiplayer-nickname" type="text" maxlength="12" value="玩家"><!-- 輸入最多十二字的玩家暱稱 -->
+      <label for="multiplayer-role">角色編號</label><!-- 標示角色編號欄位 -->
+      <input id="multiplayer-role" type="number" min="0" max="99" step="1" value="0"><!-- 輸入零至九十九的角色編號 -->
+      <div class="multiplayer-actions"><!-- 放置加入與離開按鈕 -->
+        <button id="multiplayer-join" type="button">加入遊戲</button><!-- 開始多人連線 -->
+      </div><!-- 結束多人連線按鈕列 -->
+      <p id="multiplayer-status" role="status" aria-live="polite">尚未連線</p><!-- 顯示連線狀態與錯誤 -->
+      <p id="multiplayer-count">目前 0 位玩家</p><!-- 顯示同時在線玩家數 -->
+      <ol id="multiplayer-rank" aria-label="完成排行榜"></ol><!-- 顯示玩家完成排行榜 -->
+      <div id="multiplayer-chat" class="multiplayer-chat" aria-live="polite"></div><!-- 顯示老師伺服器的多人聊天訊息 -->
+      <div class="multiplayer-chat-controls"><!-- 放置聊天輸入欄位與送出按鈕 -->
+        <input id="multiplayer-chat-input" type="text" maxlength="200" placeholder="輸入聊天訊息"><!-- 輸入最多兩百字的聊天內容 -->
+        <button id="multiplayer-chat-send" type="button">送出</button><!-- 使用 MP.chat 傳送聊天訊息 -->
+      </div><!-- 結束聊天控制列 -->
+      <small>共用伺服器：cfchen58.synology.me</small><!-- 顯示全班共用伺服器 -->
+    </section><!-- 結束多人連線與排行榜介面 -->
+    <script src="multiplayer.js"></script><!-- 載入多人連線前端控制程式 -->
+    <script src="sketch.js"></script>
+  </body>
+</html>
